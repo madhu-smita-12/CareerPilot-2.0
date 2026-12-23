@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import ProfileForm from "../components/ProfileForm.jsx";
+
 import {
   LayoutDashboard,
   FileText,
@@ -23,20 +25,21 @@ const menuItems = [
 ];
 
 function Dashboard() {
-    const [showProfileForm, setShowProfileForm] = useState(false);
+  const [showProfileForm, setShowProfileForm] = useState(false);
 
-const [profile, setProfile] = useState({
-  name: "",
-  education: "",
-  branch: "",
-  careerInterest: "",
-  careerGoal: "",
-});
+  const [profile, setProfile] = useState({
+    name: "",
+    education: "",
+    branch: "",
+    careerInterest: "",
+    careerGoal: "",
+  });
 
-const handleSaveProfile = (data) => {
-  setProfile(data);
-  setShowProfileForm(false);
-};
+  const handleSaveProfile = (data) => {
+    setProfile(data);
+    setShowProfileForm(false);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex">
 
@@ -45,6 +48,7 @@ const handleSaveProfile = (data) => {
 
         <div className="flex items-center gap-2 mb-10">
           <Sparkles className="text-indigo-600" size={27} />
+
           <h1 className="text-xl font-bold text-gray-900">
             CareerPilot <span className="text-indigo-600">2.0</span>
           </h1>
@@ -55,24 +59,32 @@ const handleSaveProfile = (data) => {
         </p>
 
         <nav className="space-y-2">
-          {menuItems.map((item, index) => {
+          {menuItems.map((item) => {
             const Icon = item.icon;
 
             return (
-              <button
+              <Link
                 key={item.name}
-                className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-left transition ${
-                  index === 0
+                to={
+                  item.name === "Resume Analyzer"
+                   ? "/resume-analyzer"
+                   : item.name === "Job Matcher"
+                   ? "/job-matcher"
+                   : "/dashboard"
+                }
+                className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition ${
+                  item.name === "Dashboard"
                     ? "bg-indigo-50 text-indigo-600 font-semibold"
                     : "text-gray-600 hover:bg-gray-100"
                 }`}
               >
                 <Icon size={19} />
                 {item.name}
-              </button>
+              </Link>
             );
           })}
         </nav>
+
       </aside>
 
       {/* Main Dashboard */}
@@ -80,6 +92,7 @@ const handleSaveProfile = (data) => {
 
         {/* Header */}
         <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
+
           <div>
             <p className="text-gray-500 text-sm">
               Welcome to CareerPilot 2.0
@@ -94,13 +107,8 @@ const handleSaveProfile = (data) => {
             <Sparkles size={18} />
             AI Assistant
           </button>
+
         </div>
-        {showProfileForm && (
-  <ProfileForm
-    onClose={() => setShowProfileForm(false)}
-    onSave={handleSaveProfile}
-  />
-)}
 
         {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-7 text-white mb-8">
@@ -119,53 +127,64 @@ const handleSaveProfile = (data) => {
         {/* Profile and Placement Readiness */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
 
-         {/* Student Profile */}
-<div className="md:col-span-2 bg-white border border-gray-200 rounded-xl p-6">
+          {/* Student Profile */}
+          <div className="md:col-span-2 bg-white border border-gray-200 rounded-xl p-6">
 
-  <div className="flex items-center gap-4">
-    <div className="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center">
-      <UserRound className="text-indigo-600" size={28} />
-    </div>
+            <div className="flex items-center gap-4">
 
-    <div>
-      <h3 className="text-lg font-bold text-gray-900">
-        {profile.name || "Your Profile"}
-      </h3>
+              <div className="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center">
+                <UserRound className="text-indigo-600" size={28} />
+              </div>
 
-      <p className="text-sm text-gray-500">
-        {profile.education && profile.branch
-          ? `${profile.education} | ${profile.branch}`
-          : "Complete your profile to get personalized career guidance."}
-      </p>
-    </div>
-  </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  {profile.name || "Your Profile"}
+                </h3>
 
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <p className="text-sm text-gray-500">
+                  {profile.education && profile.branch
+                    ? `${profile.education} | ${profile.branch}`
+                    : "Complete your profile to get personalized career guidance."}
+                </p>
+              </div>
 
-    <div className="bg-gray-50 rounded-lg p-4">
-      <p className="text-sm text-gray-500">Career Interest</p>
-      <p className="font-semibold mt-1">
-        {profile.careerInterest || "Not selected yet"}
-      </p>
-    </div>
+            </div>
 
-    <div className="bg-gray-50 rounded-lg p-4">
-      <p className="text-sm text-gray-500">Career Goal</p>
-      <p className="font-semibold mt-1">
-        {profile.careerGoal || "Not selected yet"}
-      </p>
-    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
 
-  </div>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <p className="text-sm text-gray-500">
+                  Career Interest
+                </p>
 
-  <button
-    onClick={() => setShowProfileForm(true)}
-    className="text-sm text-indigo-600 font-semibold mt-5 hover:text-indigo-800"
-  >
-    {profile.name ? "Edit Your Profile →" : "Complete Your Profile →"}
-  </button>
+                <p className="font-semibold mt-1">
+                  {profile.careerInterest || "Not selected yet"}
+                </p>
+              </div>
 
-</div>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <p className="text-sm text-gray-500">
+                  Career Goal
+                </p>
+
+                <p className="font-semibold mt-1">
+                  {profile.careerGoal || "Not selected yet"}
+                </p>
+              </div>
+
+            </div>
+
+            <button
+              onClick={() => setShowProfileForm(true)}
+              className="text-sm text-indigo-600 font-semibold mt-5 hover:text-indigo-800"
+            >
+              {profile.name
+                ? "Edit Your Profile →"
+                : "Complete Your Profile →"}
+            </button>
+
+          </div>
+
           {/* Placement Readiness */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
 
@@ -174,6 +193,7 @@ const handleSaveProfile = (data) => {
             </h3>
 
             <div className="mt-5 text-center">
+
               <p className="text-4xl font-bold text-indigo-600">
                 --
               </p>
@@ -181,6 +201,7 @@ const handleSaveProfile = (data) => {
               <p className="text-sm text-gray-500 mt-2">
                 Complete your profile to calculate your score.
               </p>
+
             </div>
 
             <div className="w-full bg-gray-100 rounded-full h-2 mt-5">
@@ -223,6 +244,7 @@ const handleSaveProfile = (data) => {
                 key={item.title}
                 className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition"
               >
+
                 <div className="bg-indigo-50 p-3 rounded-lg w-fit">
                   <Icon className="text-indigo-600" size={23} />
                 </div>
@@ -234,6 +256,7 @@ const handleSaveProfile = (data) => {
                 <p className="text-gray-500 text-sm mt-2">
                   {item.description}
                 </p>
+
               </div>
             );
           })}
@@ -255,11 +278,13 @@ const handleSaveProfile = (data) => {
             </p>
 
             <div className="mt-6 bg-gray-50 rounded-lg p-5 text-center">
+
               <Target className="mx-auto text-indigo-500 mb-2" size={30} />
 
               <p className="text-gray-600 text-sm">
                 Upload your resume to begin your analysis.
               </p>
+
             </div>
 
           </div>
@@ -282,7 +307,16 @@ const handleSaveProfile = (data) => {
 
         </div>
 
+        {/* Profile Form Popup */}
+        {showProfileForm && (
+          <ProfileForm
+            onClose={() => setShowProfileForm(false)}
+            onSave={handleSaveProfile}
+          />
+        )}
+
       </main>
+
     </div>
   );
 }
