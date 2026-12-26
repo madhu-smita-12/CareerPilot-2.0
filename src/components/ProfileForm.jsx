@@ -1,14 +1,12 @@
-
 import { useState } from "react";
-import { UserRound, GraduationCap, BriefcaseBusiness } from "lucide-react";
 
-function ProfileForm({ onClose, onSave }) {
+function ProfileForm({ onClose, onSave, initialData, saving }) {
   const [formData, setFormData] = useState({
-    name: "",
-    education: "",
-    branch: "",
-    careerInterest: "",
-    careerGoal: "",
+    name: initialData?.name || "",
+    education: initialData?.education || "",
+    branch: initialData?.branch || "",
+    careerInterest: initialData?.careerInterest || "",
+    careerGoal: initialData?.careerGoal || "",
   });
 
   const handleChange = (e) => {
@@ -30,8 +28,9 @@ function ProfileForm({ onClose, onSave }) {
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
-              Complete Your Profile
+              {initialData?.name ? "Edit Your Profile" : "Complete Your Profile"}
             </h2>
+
             <p className="text-sm text-gray-500 mt-1">
               Tell us about yourself and your career goals.
             </p>
@@ -40,7 +39,8 @@ function ProfileForm({ onClose, onSave }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-900 text-2xl"
+            disabled={saving}
+            className="text-gray-500 hover:text-gray-900 text-2xl disabled:opacity-50"
           >
             ×
           </button>
@@ -52,13 +52,15 @@ function ProfileForm({ onClose, onSave }) {
             <label className="block text-sm font-medium mb-2">
               Full Name
             </label>
+
             <input
               name="name"
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter your full name"
               required
-              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-indigo-500"
+              disabled={saving}
+              className="w-full border border-gray-300 rounded-lg p-3"
             />
           </div>
 
@@ -66,11 +68,13 @@ function ProfileForm({ onClose, onSave }) {
             <label className="block text-sm font-medium mb-2">
               Education
             </label>
+
             <select
               name="education"
               value={formData.education}
               onChange={handleChange}
               required
+              disabled={saving}
               className="w-full border border-gray-300 rounded-lg p-3"
             >
               <option value="">Select education</option>
@@ -89,12 +93,14 @@ function ProfileForm({ onClose, onSave }) {
             <label className="block text-sm font-medium mb-2">
               Branch / Specialization
             </label>
+
             <input
               name="branch"
               value={formData.branch}
               onChange={handleChange}
-              placeholder="e.g. Computer Science, Mechanical, Commerce"
+              placeholder="Enter your branch"
               required
+              disabled={saving}
               className="w-full border border-gray-300 rounded-lg p-3"
             />
           </div>
@@ -103,11 +109,13 @@ function ProfileForm({ onClose, onSave }) {
             <label className="block text-sm font-medium mb-2">
               Career Interest
             </label>
+
             <select
               name="careerInterest"
               value={formData.careerInterest}
               onChange={handleChange}
               required
+              disabled={saving}
               className="w-full border border-gray-300 rounded-lg p-3"
             >
               <option value="">Select career interest</option>
@@ -128,11 +136,13 @@ function ProfileForm({ onClose, onSave }) {
             <label className="block text-sm font-medium mb-2">
               Career Goal
             </label>
+
             <select
               name="careerGoal"
               value={formData.careerGoal}
               onChange={handleChange}
               required
+              disabled={saving}
               className="w-full border border-gray-300 rounded-lg p-3"
             >
               <option value="">Select your goal</option>
@@ -147,9 +157,10 @@ function ProfileForm({ onClose, onSave }) {
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition"
+            disabled={saving}
+            className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Save Profile
+            {saving ? "Saving..." : "Save Profile"}
           </button>
 
         </form>

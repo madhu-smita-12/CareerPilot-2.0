@@ -1,18 +1,19 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import ProfileForm from "../components/ProfileForm.jsx";
-
 import {
   LayoutDashboard,
   FileText,
   BriefcaseBusiness,
   Target,
+  TrendingUp,
   BookOpen,
   MessageSquare,
-  TrendingUp,
   Sparkles,
   UserRound,
 } from "lucide-react";
+
+import API from "../api/api";
+import ProfileForm from "../components/ProfileForm.jsx";
 
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard },
@@ -35,9 +36,67 @@ function Dashboard() {
     careerGoal: "",
   });
 
-  const handleSaveProfile = (data) => {
-    setProfile(data);
-    setShowProfileForm(false);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  // Generate and store a unique student ID in the browser
+  const [studentId] = useState(() => {
+    let id = localStorage.getItem("careerpilot_student_id");
+
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("careerpilot_student_id", id);
+    }
+
+    return id;
+  });
+
+  // Load saved profile from backend
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await API.get(`/profile/${studentId}`);
+
+        if (response.data.profile) {
+          setProfile(response.data.profile);
+        }
+      } catch (error) {
+        if (error.response?.status !== 404) {
+          console.error("Error loading profile:", error);
+        }
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [studentId]);
+
+  // Save or update profile
+  const handleSaveProfile = async (data) => {
+    try {
+      setProfileSaving(true);
+
+      const response = await API.put(
+        `/profile/${studentId}`,
+        data
+      );
+
+      setProfile(response.data.profile || data);
+
+      setShowProfileForm(false);
+
+      alert("Profile saved successfully!");
+    } catch (error) {
+      console.error("Error saving profile:", error);
+
+      alert(
+        error.response?.data?.detail ||
+        "Unable to save your profile. Please try again."
+      );
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
   return (
@@ -67,10 +126,10 @@ function Dashboard() {
                 key={item.name}
                 to={
                   item.name === "Resume Analyzer"
-                   ? "/resume-analyzer"
-                   : item.name === "Job Matcher"
-                   ? "/job-matcher"
-                   : "/dashboard"
+                    ? "/resume-analyzer"
+                    : item.name === "Job Matcher"
+                    ? "/job-matcher"
+                    : "/dashboard"
                 }
                 className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition ${
                   item.name === "Dashboard"
@@ -130,58 +189,66 @@ function Dashboard() {
           {/* Student Profile */}
           <div className="md:col-span-2 bg-white border border-gray-200 rounded-xl p-6">
 
-            <div className="flex items-center gap-4">
+            {profileLoading ? (
+              <p className="text-gray-500 text-sm">
+                Loading your profile...
+              </p>
+            ) : (
+              <>
+                <div className="flex items-center gap-4">
 
-              <div className="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center">
-                <UserRound className="text-indigo-600" size={28} />
-              </div>
+                  <div className="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center">
+                    <UserRound className="text-indigo-600" size={28} />
+                  </div>
 
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">
-                  {profile.name || "Your Profile"}
-                </h3>
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">
+                      {profile.name || "Your Profile"}
+                    </h3>
 
-                <p className="text-sm text-gray-500">
-                  {profile.education && profile.branch
-                    ? `${profile.education} | ${profile.branch}`
-                    : "Complete your profile to get personalized career guidance."}
-                </p>
-              </div>
+                    <p className="text-sm text-gray-500">
+                      {profile.education && profile.branch
+                        ? `${profile.education} | ${profile.branch}`
+                        : "Complete your profile to get personalized career guidance."}
+                    </p>
+                  </div>
 
-            </div>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm text-gray-500">
-                  Career Interest
-                </p>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <p className="text-sm text-gray-500">
+                      Career Interest
+                    </p>
 
-                <p className="font-semibold mt-1">
-                  {profile.careerInterest || "Not selected yet"}
-                </p>
-              </div>
+                    <p className="font-semibold mt-1">
+                      {profile.careerInterest || "Not selected yet"}
+                    </p>
+                  </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm text-gray-500">
-                  Career Goal
-                </p>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <p className="text-sm text-gray-500">
+                      Career Goal
+                    </p>
 
-                <p className="font-semibold mt-1">
-                  {profile.careerGoal || "Not selected yet"}
-                </p>
-              </div>
+                    <p className="font-semibold mt-1">
+                      {profile.careerGoal || "Not selected yet"}
+                    </p>
+                  </div>
 
-            </div>
+                </div>
 
-            <button
-              onClick={() => setShowProfileForm(true)}
-              className="text-sm text-indigo-600 font-semibold mt-5 hover:text-indigo-800"
-            >
-              {profile.name
-                ? "Edit Your Profile →"
-                : "Complete Your Profile →"}
-            </button>
+                <button
+                  onClick={() => setShowProfileForm(true)}
+                  className="text-sm text-indigo-600 font-semibold mt-5 hover:text-indigo-800"
+                >
+                  {profile.name
+                    ? "Edit Your Profile →"
+                    : "Complete Your Profile →"}
+                </button>
+              </>
+            )}
 
           </div>
 
@@ -310,8 +377,10 @@ function Dashboard() {
         {/* Profile Form Popup */}
         {showProfileForm && (
           <ProfileForm
+            initialData={profile}
             onClose={() => setShowProfileForm(false)}
             onSave={handleSaveProfile}
+            saving={profileSaving}
           />
         )}
 
